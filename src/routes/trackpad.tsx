@@ -289,13 +289,13 @@ function TrackpadPage() {
 		}
 
 		if (inputType === "deleteContentBackward" || val.length === 0) {
-			broadcastMessage({ type: "key", key: "backspace" })
+			sendKey("backspace")
 			resetInput()
 			return
 		}
 
 		if (inputType === "insertLineBreak" || inputType === "insertParagraph") {
-			broadcastMessage({ type: "key", key: "enter" })
+			sendKey("enter")
 			resetInput()
 			return
 		}
@@ -345,7 +345,7 @@ function TrackpadPage() {
 		const key = e.key.toLowerCase()
 
 		if (key === "enter") {
-			broadcastMessage({ type: "key", key: "enter" })
+			sendKey("enter")
 			if (hiddenInputRef.current) hiddenInputRef.current.value = " "
 			return
 		}
@@ -398,6 +398,11 @@ function TrackpadPage() {
 		} else if (modifier === "Active") {
 			setBuffer((prev) => [...prev, key])
 		}
+	}
+
+	const sendKey = (key: string) => {
+		if (modifier !== "Release") handleModifier(key)
+		else broadcastMessage({ type: "key", key })
 	}
 
 	return (
@@ -472,10 +477,7 @@ function TrackpadPage() {
 					>
 						<ExtraKeys
 							orientation="horizontal"
-							sendKey={(k) => {
-								if (modifier !== "Release") handleModifier(k)
-								else broadcastMessage({ type: "key", key: k })
-							}}
+							sendKey={sendKey}
 							onInputFocus={focusInput}
 						/>
 					</div>
@@ -502,10 +504,7 @@ function TrackpadPage() {
 							/>
 							<ExtraKeys
 								orientation="vertical"
-								sendKey={(k) => {
-									if (modifier !== "Release") handleModifier(k)
-									else broadcastMessage({ type: "key", key: k })
-								}}
+								sendKey={sendKey}
 								onInputFocus={focusInput}
 							/>
 						</div>
